@@ -41,12 +41,11 @@ static const u32 biosVectors[8] = {0xEA000018, 0xEA000004, 0xEA00004C, 0xEA00000
 
 static bool bIsSleep = false;
 
-static void setupBiosOverlay(bool directBoot)
+static void setupBiosOverlay()
 {
 	copy32((u32*)getLgy9Regs()->a7_vector, biosVectors, 0x20);
 
 	copy32((u32*)LGY9_ARM7_STUB_LOC9, (u32*)_gba_boot, (u32)_gba_boot_size);
-	// if(!directBoot) *_gba_boot_swi_a9_addr = 0x26; // Patch swi 0x01 (RegisterRamReset) to swi 0x26 (HardReset).
 	flushDCacheRange((void*)LGY9_ARM7_STUB_LOC9, (u32)_gba_boot_size);
 }
 
@@ -78,11 +77,11 @@ static u32 setupSaveType(const u32 saveType)
 	return saveSize;
 }
 
-Result LGY_prepareGbaMode(bool directBoot, const u32 saveType, const char *const savePath)
+Result LGY_prepareGbaMode(const u32 saveType, const char *const savePath)
 {
 	getLgy9Regs()->mode = LGY_MODE_AGB;
 
-	setupBiosOverlay(directBoot);
+	setupBiosOverlay();
 	const u32 saveSize = setupSaveType(saveType);
 	safeStrcpy(g_savePath, savePath, 512);
 

@@ -98,7 +98,7 @@ u32 IPC_handleCmd(u8 cmdId, u32 sendBufs, u32 recvBufs, const u32 *const buf)
 #ifdef LIBN3DS_LEGACY
 		// open_agb_firm specific API.
 		case IPC_CMD_ID_MASK(IPC_CMD9_PREPARE_GBA):
-			result = LGY_prepareGbaMode(buf[2], buf[3], (const char *const)buf[0]);
+			result = LGY_prepareGbaMode(buf[3], (const char *const)buf[0]);
 			break;
 		case IPC_CMD_ID_MASK(IPC_CMD9_SET_GBA_RTC):
 			result = LGY_setGbaRtc(*((GbaRtc*)buf));
