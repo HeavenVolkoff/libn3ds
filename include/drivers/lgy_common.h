@@ -92,6 +92,8 @@ Result LGY_prepareGbaMode(bool directBoot, const u32 saveType, const char *const
 Result LGY_setGbaRtc(const GbaRtc rtc);
 Result LGY_getGbaRtc(GbaRtc *const out);
 Result LGY_backupGbaSave(void);
+void LGY_sleepGba(void);
+void LGY_wakeGba(void);
 
 #ifdef __cplusplus
 } // extern "C"

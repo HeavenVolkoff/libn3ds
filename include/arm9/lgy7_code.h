@@ -31,6 +31,9 @@ extern "C"
 [[noreturn]] void _gba_vector_overlay(void);
 extern const u32 _gba_vector_overlay_size[];
 
+[[noreturn]] void _gba_vector_overlay_capture(void);
+extern const u32 _gba_vector_overlay_capture_size[];
+
 // ARM7 boot code for GBA mode.
 [[noreturn]] void _gba_boot(void);
 extern u8 _gba_boot_swi_a9_addr[]; // "swi 0x01" location in ARM9 address space.

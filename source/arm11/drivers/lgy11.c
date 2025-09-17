@@ -22,31 +22,35 @@
 #include "drivers/lgy_common.h"
 #include "arm11/drivers/fcram.h"
 #include "drivers/pxi.h"
+#include "drivers/gfx.h"
 #include "ipc_handler.h"
 #include "util.h"
 #include "arm11/drivers/hid.h"
 #include "arm11/drivers/interrupt.h"
+#include "arm11/drivers/timer.h"
 #include "drivers/cache.h"
 #include "arm11/drivers/pdn.h"
 #include "arm11/drivers/mcu.h"
+#include "arm11/fmt.h"
 
-
+static bool bLgyIsSleeping = false;
+static bool bLgyIsSleepingActual = false;
+static bool bNeedsWakeCmd = false;
 
 static void lgySleepIsr(u32 intSource)
 {
 	Lgy11 *const lgy11 = getLgy11Regs();
 	if(intSource == IRQ_LGY_SLEEP)
 	{
-		// Workaround for The Legend of Zelda - A Link to the Past.
-		// This game doesn't set the IRQ enable bit so we force it
-		// on the 3DS side. Unknown if other games have this bug.
-		REG_HID_PADCNT = lgy11->padcnt | BIT(14);
+		bLgyIsSleeping = true;
 	}
 	else // IRQ_HID_PADCNT
 	{
 		// TODO: Synchronize with LCD VBlank.
-		REG_HID_PADCNT = 0;
+		REG_HID_PADCNT = lgy11->padcnt | BIT(14);
 		lgy11->sleep |= BIT(0); // Acknowledge and wakeup.
+
+		bLgyIsSleeping = false;
 	}
 }
 
@@ -148,10 +152,63 @@ void LGY11_switchMode(void)
 	getLgy11Regs()->mode = LGY_MODE_START;
 }
 
+int LGY_isSleeping(void)
+{
+	return bLgyIsSleeping;
+}
+
 void LGY11_deinit(void)
 {
 	LGY_backupGbaSave();
 
 	IRQ_unregisterIsr(IRQ_LGY_SLEEP);
 	IRQ_unregisterIsr(IRQ_HID_PADCNT);
+}
+
+void LGY_sleepGba(void)
+{
+	if (bLgyIsSleepingActual) return;
+
+	Lgy11 *const lgy11 = getLgy11Regs();
+
+	// Workaround for The Legend of Zelda - A Link to the Past.
+	// This game doesn't set the IRQ enable bit so we force it
+	// on the 3DS side. Unknown if other games have this bug.
+	REG_HID_PADCNT = lgy11->padcnt | BIT(14);
+
+	bNeedsWakeCmd = false;
+
+	// Only attempt to force GBA into sleep if we're not asleep
+	if (!bLgyIsSleeping)
+	{
+		bNeedsWakeCmd = true;
+		PXI_sendCmd(IPC_CMD9_SLEEPGBA, NULL, 0);
+	}
+
+	bLgyIsSleepingActual = true;
+}
+
+void LGY_wakeGba(void)
+{
+	if (!bLgyIsSleepingActual) return;
+
+	// Only pull GBA out of forced sleep if sleep was forced
+	if (bNeedsWakeCmd)
+	{
+		Lgy11 *const lgy11 = getLgy11Regs();
+
+		//REG_HID_PADCNT = lgy11->padcnt | BIT(14);
+		lgy11->sleep |= BIT(1); // Acknowledge and wakeup.
+
+		// Wait a frame just in case waking takes a bit
+		TIMER_sleepMs(17);
+
+		PXI_sendCmd(IPC_CMD9_WAKEGBA, NULL, 0);
+
+		// Wait a frame for ARM9 to finish waking
+		TIMER_sleepMs(17);
+	}
+
+	bNeedsWakeCmd = false;
+	bLgyIsSleepingActual = false;
 }

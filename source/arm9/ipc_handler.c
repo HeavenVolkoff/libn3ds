@@ -111,6 +111,14 @@ u32 IPC_handleCmd(u8 cmdId, u32 sendBufs, u32 recvBufs, const u32 *const buf)
 			break;
 #endif
 
+		case IPC_CMD_ID_MASK(IPC_CMD9_SLEEPGBA):
+			LGY_sleepGba();
+			result = 0;
+			break;
+	    case IPC_CMD_ID_MASK(IPC_CMD9_WAKEGBA):
+			LGY_wakeGba();
+			result = 0;
+			break;
 		// Miscellaneous API.
 		/*case IPC_CMD_ID_MASK(IPC_CMD9_TEST):
 			{

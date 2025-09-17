@@ -54,9 +54,9 @@ ALWAYS_INLINE Lgy11* getLgy11Regs(void)
 	return (Lgy11*)LGY11_REGS_BASE;
 }
 
-
-
 void LGY11_switchMode(void);
+
+int LGY_isSleeping(void);
 
 static inline void LGY11_setInputState(const u16 pressed)
 {

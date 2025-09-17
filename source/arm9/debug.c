@@ -20,9 +20,11 @@
 #include "types.h"
 #include "drivers/pxi.h"
 #include "ipc_handler.h"
+#include "fs.h"
 #include "arm9/drivers/interrupt.h"
+#include "arm9/drivers/ndma.h"
 
-
+u8 test_buf[0x2000];
 
 // We are violating our IPC protocol sending data silently
 // but this is ok because for exceptions we have no other choice.
@@ -173,6 +175,25 @@ static void prepareExceptionHandling(void)
 
 	// Wait for power off.
 	while(1) __wfi();
+}
+
+void dumpMem(u8 *mem, u32 size, char *filepath)
+{
+	FIL file;
+	UINT bytesWritten;
+
+	if(f_open(&file, filepath, FA_CREATE_ALWAYS | FA_WRITE) != FR_OK)
+		return;
+
+	//f_write(&file, mem, size, &bytesWritten);
+	for (u32 i = 0; i < size; i += 0x1000)
+	{
+		NDMA_copy((u32*)&test_buf[0], (u32*)&mem[i], 0x1000);
+		f_write(&file, test_buf, 0x1000, &bytesWritten);
+	}
+
+	f_sync(&file);
+	f_close(&file);
 }
 // ---------------------------------------------------------------- //
 
