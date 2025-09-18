@@ -37,7 +37,7 @@ static u32 g_saveHash[8] = {0};
 static char g_savePath[512] = {0};
 
 static const u32 biosVectors[8] = {0xEA000018, 0xEA000004, 0xEA00004C, 0xEA000002,
-	                               0xEA000001, 0xEA000000, 0xEA000042, 0xE59FD1A0};
+                                   0xEA000001, 0xEA000000, 0xEA000042, 0xE59FD1A0};
 
 static bool bIsSleep = false;
 
@@ -241,11 +241,11 @@ void LGY_sleepGba(void)
 	if (bIsSleep)
 		return;
 
-    // Take over ARM7 by replacing all vectors with infinite loops.
-    // The hope is that the game will call an SWI or have an interrupt occur, where
-    // we can use the overlay to feed the ARM7 instructions bit-by-bit.
-    //
-    // Note: Sometimes this can fail, if called mid-interrupt.
+	// Take over ARM7 by replacing all vectors with infinite loops.
+	// The hope is that the game will call an SWI or have an interrupt occur, where
+	// we can use the overlay to feed the ARM7 instructions bit-by-bit.
+	//
+	// Note: Sometimes this can fail, if called mid-interrupt.
 	// The fallback is just not sleeping or executing any instructions, for now.
 	//
 	copy32((u32*)getLgy9Regs()->a7_vector, (u32*)_gba_vector_overlay_capture, (u32)_gba_vector_overlay_capture_size);
@@ -256,22 +256,6 @@ void LGY_sleepGba(void)
 	// Stash r11 and r12 as our working registers
 	LGY_runInstruction(0); // nop
 	LGY_runInstruction(0xE92D5800); // stmfd sp!, {r11, r12, lr}
-
-#if 0
-	LGY_mov(11, 0x08000000);
-	LGY_mov(12, 0xFFFFFFFF);
-
-	for (int i = 0; i < 0x200 / 4; i++)
-	{
-		LGY_runInstruction(0xe28bb004); // add r11, r11, #0x4
-	}
-
-	for (int i = 0; i < 0x1000 / 4; i++)
-	{
-		LGY_runInstruction(0xe58bc000); // str r12, [r11, #0x0]
-		LGY_runInstruction(0xe28bb004); // add r11, r11, #0x4
-	}
-#endif
 
 	// swiStop equivalent
 	LGY_mov(11, 0x04000000);
@@ -293,17 +277,6 @@ void LGY_wakeGba(void)
 
 	// Wait for a frame to complete
 	TIMER_sleepMs(17);
-
-#if 0
-	// Enable savegame mem region.
-	Lgy *const lgy = getLgy9Regs();
-	lgy->gba_save_map = LGY_SAVE_MAP_9;
-
-	dumpMem((void*)0x8080000u, 0x80000, "sdmc:/test-dump.bin");
-
-	// Disable savegame mem region.
-	lgy->gba_save_map = LGY_SAVE_MAP_7;
-#endif
 
 	// Remainder of forced sleep routine
 	LGY_runInstruction(0); // nop

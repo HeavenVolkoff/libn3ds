@@ -65,8 +65,8 @@ enum
 	SDMMC_DEV_CARD = 0u, // SD card/MMC.
 	SDMMC_DEV_eMMC = 1u, // Builtin eMMC.
 
-    // Alias for internal use only.
-    SDMMC_MAX_DEV_NUM = SDMMC_DEV_eMMC
+	// Alias for internal use only.
+	SDMMC_MAX_DEV_NUM = SDMMC_DEV_eMMC
 };
 
 // Bit definition for SdmmcInfo.prot.
